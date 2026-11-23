@@ -12,12 +12,21 @@ class Application(models.Model):
         REJECTED = "rejected", "Rejected"
         NO_RESPONSE = "no_response", "No response"
 
+    class Method(models.TextChoices):
+        PORTAL = "portal", "Online portal or website"
+        EMAIL = "email", "Email"
+        OTHER = "other", "Other (in person, post)"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="applications"
     )
     company = models.CharField(max_length=120)
     role = models.CharField(max_length=120)
+    apply_method = models.CharField(
+        max_length=10, choices=Method.choices, default=Method.PORTAL
+    )
     link = models.URLField(blank=True)
+    contact_email = models.EmailField(blank=True)
     closing_date = models.DateField()
     status = models.CharField(
         max_length=20, choices=Status.choices, default=Status.PLANNED

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My applications</h1>
+<a class="btn" href="{% url 'add_application' %}">+ Add application</a>
+
+{% for app in applications %}
+<div class="card {% if app.is_overdue %}overdue{% elif app.status == 'planned' and app.days_left <= 3 %}soon{% endif %}">
+  <strong>{{ app.role }}</strong> at {{ app.company }}
+  <div class="tag">Closes {{ app.closing_date|date:"d M Y" }} · {{ app.get_status_display }}</div>
+  {% if app.status == 'planned' %}
+    {% if app.is_overdue %}
+      <div><strong>Overdue by {{ app.days_left|cut:"-" }} day(s)</strong></div>
+    {% elif app.days_left == 0 %}
+      <div><strong>Due today</strong></div>
+    {% else %}
+      <div>{{ app.days_left }} day(s) left</div>
+    {% endif %}
+  {% endif %}
+</div>
+{% empty %}
+<p>No applications yet. Add your first one.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Tracker</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+  header { background: #1f4e79; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  header button { color: #fff; background: none; border: 0; font-size: 16px; cursor: pointer; text-decoration: underline; }
+  main { max-width: 700px; margin: 16px auto; padding: 0 16px; }
+  .btn { display: inline-block; background: #1f4e79; color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; }
+  .card { background: #fff; border-left: 6px solid #1f4e79; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+  .card.soon { border-color: #e69500; }
+  .card.overdue { border-color: #c0392b; }
+  .tag { font-size: 14px; color: #555; }
+  input, select, textarea { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+  p label { display: block; font-weight: bold; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Job Tracker</strong>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+  {% endif %}
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
