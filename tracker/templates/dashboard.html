@@ -2,6 +2,7 @@
 {% block content %}
 <h1>My applications</h1>
 <a class="btn" href="{% url 'add_application' %}">+ Add application</a>
+<a class="btn" href="{% url 'calendar_file' %}">Add deadlines to my calendar</a>
 
 {% if follow_ups %}
 <div class="card overdue">

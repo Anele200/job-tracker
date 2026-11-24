@@ -9,4 +9,5 @@ urlpatterns = [
     path("application/<int:pk>/edit/", views.edit_application, name="edit_application"),
     path("application/<int:pk>/status/", views.set_status, name="set_status"),
     path("item/<int:pk>/toggle/", views.toggle_item, name="toggle_item"),
+    path("calendar/", views.calendar_file, name="calendar_file"),
 ]

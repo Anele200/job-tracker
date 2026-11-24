@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -110,3 +111,34 @@ def set_status(request, pk):
                 application.follow_up_date = timezone.localdate() + timedelta(days=14)
         application.save()
     return redirect("application_detail", pk=application.pk)
+
+
+@login_required
+def calendar_file(request):
+    stamp = timezone.now().strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Job Tracker//EN"]
+    planned = Application.objects.filter(
+        user=request.user, status=Application.Status.PLANNED
+    )
+    for app in planned:
+        start = app.closing_date.strftime("%Y%m%d")
+        end = (app.closing_date + timedelta(days=1)).strftime("%Y%m%d")
+        title = f"Deadline: {app.role} at {app.company}".replace(",", " ")
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:application-{app.pk}@jobtracker",
+            f"DTSTAMP:{stamp}",
+            f"DTSTART;VALUE=DATE:{start}",
+            f"DTEND;VALUE=DATE:{end}",
+            f"SUMMARY:{title}",
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            "DESCRIPTION:Application closes tomorrow",
+            "TRIGGER:-PT15H",
+            "END:VALARM",
+            "END:VEVENT",
+        ]
+    lines.append("END:VCALENDAR")
+    response = HttpResponse("\r\n".join(lines) + "\r\n", content_type="text/calendar")
+    response["Content-Disposition"] = 'attachment; filename="deadlines.ics"'
+    return response
