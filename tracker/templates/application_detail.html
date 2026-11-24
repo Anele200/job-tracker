@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{% url 'dashboard' %}">&larr; Back to my applications</a></p>
+<h1>{{ app.role }}</h1>
+<p><strong>{{ app.company }}</strong></p>
+<p class="tag">
+  Closes {{ app.closing_date|date:"d M Y" }} · {{ app.get_status_display }}
+  {% if app.applied_date %}· Applied {{ app.applied_date|date:"d M Y" }}{% endif %}
+  {% if app.follow_up_date %}· Follow up {{ app.follow_up_date|date:"d M Y" }}{% endif %}
+</p>
+{% if app.apply_method == 'email' and app.contact_email %}
+  <p>Apply by email: <a href="mailto:{{ app.contact_email }}">{{ app.contact_email }}</a></p>
+{% elif app.link %}
+  <p><a href="{{ app.link }}" target="_blank" rel="noopener">Open application link</a></p>
+{% endif %}
+{% if app.notes %}<p>{{ app.notes }}</p>{% endif %}
+<p><a class="btn" href="{% url 'edit_application' app.pk %}">Edit</a></p>
+
+<h2>Update status</h2>
+<form method="post" action="{% url 'set_status' app.pk %}">
+  {% csrf_token %}
+  <select name="status">
+    {% for value, label in statuses %}
+    <option value="{{ value }}" {% if value == app.status %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <p><button class="btn" type="submit">Update status</button></p>
+</form>
+
+<h2>Document checklist</h2>
+{% for item in app.checklist.all %}
+<form method="post" action="{% url 'toggle_item' item.pk %}">
+  {% csrf_token %}
+  <button type="submit" style="background:none;border:0;font-size:16px;cursor:pointer;text-align:left;padding:6px 0;">
+    {% if item.done %}&#9745;{% else %}&#9744;{% endif %} {{ item.name }}
+  </button>
+</form>
+{% empty %}
+<p>No checklist items.</p>
+{% endfor %}
+{% endblock %}

@@ -3,10 +3,27 @@
 <h1>My applications</h1>
 <a class="btn" href="{% url 'add_application' %}">+ Add application</a>
 
+{% if follow_ups %}
+<div class="card overdue">
+  <strong>Time to follow up</strong>
+  <ul>
+    {% for app in follow_ups %}
+    <li><a href="{% url 'application_detail' app.pk %}">{{ app.role }} at {{ app.company }}</a>
+      (follow-up date {{ app.follow_up_date|date:"d M" }})</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 {% for app in applications %}
 <div class="card {% if app.is_overdue %}overdue{% elif app.status == 'planned' and app.days_left <= 3 %}soon{% endif %}">
-  <strong>{{ app.role }}</strong> at {{ app.company }}
+  <a href="{% url 'application_detail' app.pk %}"><strong>{{ app.role }}</strong></a> at {{ app.company }}
   <div class="tag">Closes {{ app.closing_date|date:"d M Y" }} · {{ app.get_status_display }}</div>
+  {% if app.apply_method == 'email' and app.contact_email %}
+    <div class="tag">Apply by email: <a href="mailto:{{ app.contact_email }}">{{ app.contact_email }}</a></div>
+  {% elif app.link %}
+    <div class="tag"><a href="{{ app.link }}" target="_blank" rel="noopener">Open application link</a></div>
+  {% endif %}
   {% if app.status == 'planned' %}
     {% if app.is_overdue %}
       <div><strong>Overdue by {{ app.days_left|cut:"-" }} day(s)</strong></div>
@@ -20,4 +37,13 @@
 {% empty %}
 <p>No applications yet. Add your first one.</p>
 {% endfor %}
+
+<div class="card" style="border-color:#7b3fa0">
+  <strong>Stay safe from job scams</strong>
+  <ul>
+    <li>Never pay money to apply or to get an interview.</li>
+    <li>Check the company's real website and contact details.</li>
+    <li>Be careful with offers that only use WhatsApp or free email addresses.</li>
+  </ul>
+</div>
 {% endblock %}
