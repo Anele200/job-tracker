@@ -127,3 +127,32 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+
+
+
+
+
+
+
+
+
+
+from urllib.parse import unquote, urlparse
+
+ALLOWED_HOSTS += [".vercel.app"]
+CSRF_TRUSTED_ORIGINS += ["https://*.vercel.app"]
+
+if os.environ.get("DATABASE_URL"):
+    _url = urlparse(os.environ["DATABASE_URL"])
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": _url.path.lstrip("/"),
+            "USER": unquote(_url.username or ""),
+            "PASSWORD": unquote(_url.password or ""),
+            "HOST": _url.hostname,
+            "PORT": _url.port or 5432,
+            "OPTIONS": {"sslmode": "require"},
+        }
+    }
